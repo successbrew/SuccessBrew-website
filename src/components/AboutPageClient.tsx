@@ -236,7 +236,8 @@ export function AboutPageClient({ siteSettings }: { siteSettings: SiteSettings }
               className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
               {ROADMAP.map((r, i) => (
                 <motion.li key={r.title} variants={{ hidden: { opacity: 0, y: 60 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: E } } }}
-                  style={{ ["--step" as string]: `${(ROADMAP.length - 1 - i) * 3.5}rem` }}
+                  // Bottom-aligned row: more bottom margin lifts a card higher, so later phases climb up.
+                  style={{ ["--step" as string]: `${i * 3.5}rem` }}
                   className="lg:mb-[var(--step)]">
                   <div className={`relative overflow-hidden rounded-3xl border p-6 ${i === ROADMAP.length - 1 ? "border-accent/50 bg-accent text-[#111111]" : "border-white/10 bg-white/[0.03]"}`}>
                     <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${i === ROADMAP.length - 1 ? "text-[#111111]/60" : "text-accent"}`}>Phase 0{i + 1}</p>

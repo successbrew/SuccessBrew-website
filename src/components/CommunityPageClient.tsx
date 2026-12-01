@@ -121,6 +121,20 @@ const resources = [
   { type: "Webinars",  count: "60+",  desc: "Recorded sessions with operators, VCs and brand builders.",           icon: "🎥", bg: "bg-[#111111] text-white",      countColor: "text-[#C6FF3A]" },
 ];
 
+// Real event photos only, no post graphics. `span` sets the bento tile size.
+const galleryPhotos = [
+  { src: "/grid-images/Teach-2.jpg",                  alt: "Community meetup selfie",           span: "col-span-2 row-span-2" },
+  { src: "/grid-images/IMG_9736.JPG",                 alt: "Hult Prize session",                span: "col-span-2" },
+  { src: "/grid-images/IMG-20220315-WA0059.jpg",      alt: "Founders round table",              span: "" },
+  { src: "/grid-images/TEdx 1.jpeg",                  alt: "TEDx CVS",                          span: "" },
+  { src: "/grid-images/IMG-20220514-WA0017.jpg",      alt: "Members catching up over coffee",   span: "col-span-2" },
+  { src: "/grid-images/Teach-3.jpg",                  alt: "Successbrew at HighLevel",          span: "row-span-2" },
+  { src: "/grid-images/20220423062049_IMG_2072.JPG",  alt: "Community meetup",                  span: "" },
+  { src: "/grid-images/service-page.jpg",             alt: "Workshop in session",               span: "col-span-2" },
+  { src: "/grid-images/IMG_6949.JPG",                 alt: "Founders at an offsite",            span: "" },
+  { src: "/grid-images/Sourabh-sir.jpg",              alt: "Sourabh Goyal on stage",            span: "col-span-2 md:col-span-1" },
+];
+
 // ── Component ─────────────────────────────────────────────────────────────────
 // `posts` stays in the props (the page still fetches it) but the feed section was removed.
 export function CommunityPageClient({ events, episodes, communityTestimonials, communityPartners, communityMembers, siteSettings }: CommunityPageProps) {
@@ -273,6 +287,32 @@ export function CommunityPageClient({ events, episodes, communityTestimonials, c
                     <span className="rounded-full bg-[#003CD1]/8 px-3 py-1 text-[11px] font-bold text-[#003CD1] transition-colors duration-500 group-hover:bg-[#C6FF3A] group-hover:text-[#111111]">{p.badge}</span>
                   </div>
                 </motion.article>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ══ GALLERY ═══════════════════════════════════════════════════ */}
+        <section id="gallery" className="bg-[#F2ECDD] py-16 lg:py-20">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-60px" }} variants={stagger(0.1)}
+              className="mb-12">
+              <motion.div variants={fadeUp}>
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#003CD1]">Gallery</p>
+                <h2 className="mt-3 max-w-3xl text-balance text-4xl font-black tracking-tight md:text-6xl"><WordReveal text="Moments from the community." /></h2>
+              </motion.div>
+            </motion.div>
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-60px" }} variants={stagger(0.06)}
+              className="grid auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4 md:gap-4">
+              {galleryPhotos.map((g) => (
+                <motion.figure key={g.src} variants={cardUp}
+                  className={`group relative overflow-hidden rounded-xl bg-[#111111]/5 ${g.span}`}>
+                  <img src={g.src} alt={g.alt} loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105" />
+                  <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-xs font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    {g.alt}
+                  </figcaption>
+                </motion.figure>
               ))}
             </motion.div>
           </div>

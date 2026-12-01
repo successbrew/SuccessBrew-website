@@ -16,6 +16,13 @@ import { Countdown } from "@/components/community/Countdown";
 import { DepartureBoard, type BoardRow } from "@/components/events/DepartureBoard";
 import { ProgrammeList, type ProgrammeItem } from "@/components/events/ProgrammeList";
 import { eventDateParts } from "@/lib/event-dates";
+import { ScrollAutoplayYouTube } from "@/components/ScrollAutoplayYouTube";
+
+/** Recap video (YouTube id) per room, keyed by EventPillar slug. A room with an
+ * entry gets the "Snapshot" section on its page. */
+const ROOM_VIDEOS: Record<string, string> = {
+  "revenue-room": "dLYITE-brqo",
+};
 
 const E = [0.22, 1, 0.36, 1] as const;
 const fadeUp = { hidden: { opacity: 0, y: 26 }, visible: { opacity: 1, y: 0, transition: { duration: 0.72, ease: E } } };
@@ -283,6 +290,45 @@ export function CommunityEventsPageClient({ events, siteSettings, now, pillar }:
             )}
           </div>
         </section>
+
+        {/* ══ ROOM SNAPSHOT (rooms with a recap video) ═══════════════════ */}
+        {pillar && ROOM_VIDEOS[pillar.slug] && (
+          <section className="bg-[#111111] py-16 text-white lg:py-24">
+            <div className="mx-auto max-w-7xl px-6 lg:px-10">
+              <h2 className="max-w-3xl text-balance text-4xl font-black leading-[1] tracking-tight md:text-6xl">
+                <WordReveal text={`${pillar.title} Snapshot`} />
+              </h2>
+              <div className="mt-12 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-center">
+                <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, margin: "-60px" }} transition={{ duration: 0.8, ease: E }}
+                  className="relative">
+                  <span aria-hidden className="absolute inset-0 translate-x-2 translate-y-2 rounded-xl bg-[#C6FF3A]" />
+                  <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+                    <ScrollAutoplayYouTube videoId={ROOM_VIDEOS[pillar.slug]} title={`${pillar.title} recap`} className="h-full w-full" />
+                  </div>
+                </motion.div>
+                <div>
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
+                    {[
+                      { k: "Sessions", v: events.length > 0 ? `${events.length}` : "New" },
+                      { k: "Format", v: "Closed-door" },
+                      { k: "In the room", v: "Founders" },
+                      { k: "Across the table", v: "Capital" },
+                    ].map((s) => (
+                      <div key={s.k}>
+                        <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">{s.k}</dt>
+                        <dd className="mt-2 text-3xl font-black tracking-tight md:text-4xl">{s.v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <a href="#upcoming"
+                    className="mt-10 flex items-center justify-between rounded-xl bg-[#C6FF3A] px-6 py-4 text-sm font-bold uppercase tracking-[0.1em] text-[#111111] transition hover:bg-[#B5EB2A]">
+                    See upcoming sessions <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ══ ROOM PICKER (season page only) ══════════════════════════════ */}
         {!pillar && (

@@ -1,6 +1,6 @@
 import {
   Clapperboard, Settings, Sparkles, MessageCircle, Layers, User,
-  Globe, Gift, Calendar, Mic, Users, BookOpen, Newspaper,
+  Globe, Gift, Calendar, Mic, Users, BookOpen,
   FolderOpen, GraduationCap, Handshake, BookText, Star,
   Rocket, type LucideIcon,
 } from "lucide-react";
@@ -101,7 +101,6 @@ export const NAV: NavSection[] = [
       {
         title: "Learn",
         items: [
-          { icon: Newspaper, title: "Blogs", desc: "Ideas and playbooks from the team", href: "/community/blogs", badge: "New" },
           { icon: BookOpen, title: "Learning Hub", desc: "Playbooks, templates and ebooks", href: "/community#learning-hub" },
         ],
       },
@@ -109,6 +108,8 @@ export const NAV: NavSection[] = [
     feature: { eyebrow: "India's startup community", stat: "8K+", statLabel: "Members", sub: "Free to join. Always.", ctaText: "Apply free", ctaHref: "/apply?source=community" },
     footer: { left: { label: "Browse the community", href: "/community" }, right: { label: "Apply to join", href: "/apply?source=community" } },
   },
+  // Top-level link, no mega-menu (sections without `groups` render as a plain link).
+  { label: "Blogs", href: "/community/blogs", theme: "lime" },
   {
     label: "Courses",
     href: "/courses",

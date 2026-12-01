@@ -7,14 +7,23 @@ import { MOTION_CONFIG_REDUCED } from "@/lib/motion-policy";
 import NavBar from "@/components/NavBar";
 import type { SiteSettings } from "@/components/SocialLinks";
 import { Footer } from "@/components/Footer";
-import { Arrow, E, Glow, GradientBorder, GradientText, Mark, Reveal, SectionLabel, fadeUp, stagger } from "@/components/LandingPrimitives";
+import { Arrow, Glow, GradientBorder, GradientText, Mark, Reveal, SectionLabel, fadeUp, stagger } from "@/components/LandingPrimitives";
 import { BOOKING_URL, ECOSYSTEMS, FOUNDER_STATS } from "@/lib/content/founder-branding";
-import { FOCUS_AREAS, FOUNDER, FOUNDER_GALLERY, LETTER, ORIGIN_STORY } from "@/lib/content/about";
+import { ECOSYSTEM, FOUNDER, FOUNDER_GALLERY, LETTER, ORIGIN_STORY } from "@/lib/content/about";
+
+/** One photo per ECOSYSTEM row, in the same order (community, studio, podcast, events). */
+const VENTURE_IMAGES = [
+  "/founder-branding/community-meetup.jpg",
+  "/grid-images/service-page.jpg",
+  "/grid-images/Sourabh-sir.jpg",
+  "/grid-images/TEdx 1.jpeg",
+];
 
 /* ──────────────────────────────────────────────────────────────────────────
  * /about/sourabh-goyal — the founder's profile.
- * Pattern (portfolio / personal brand): name + role hero → credibility →
- * story → focus areas → stages → philosophy → moments → letter → contact.
+ * Pattern (personal-site style): full-bleed motto hero → "spoken at" strip →
+ * story → socials + reach → ventures (alternating rows) → philosophy →
+ * moments → letter → contact.
  * ────────────────────────────────────────────────────────────────────────── */
 
 const btn =
@@ -24,65 +33,51 @@ const btnLime = `${btn} bg-accent text-ink shadow-[0_10px_30px_-10px_rgba(198,25
 const btnGhost = `${btn} border border-white/15 text-white hover:border-white/40 hover:bg-white/5`;
 
 export function FounderProfilePageClient({ siteSettings }: { siteSettings: SiteSettings }) {
-  const [first, ...rest] = FOUNDER.name.split(" ");
+  const SOCIALS = [
+    { label: "LinkedIn", href: siteSettings.linkedinUrl },
+    { label: "Instagram", href: siteSettings.instagramUrl },
+    { label: "YouTube", href: siteSettings.youtubeUrl },
+  ];
 
   return (
     <MotionConfig reducedMotion={MOTION_CONFIG_REDUCED}>
       <NavBar variant="dark" activePage="About" ctaText="Work with Sourabh" ctaHref="/personal-branding" />
       <main className="overflow-x-hidden bg-ink font-sans text-white">
 
-        {/* ══ HERO ═══════════════════════════════════════════════════════ */}
-        <section className="relative overflow-hidden bg-[#0B0B0B] pt-28 pb-20 lg:pt-36 lg:pb-28">
-          <Glow variant="hero" grid />
-          <div className="relative mx-auto grid max-w-7xl gap-14 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:px-10">
-            <motion.div initial="hidden" animate="visible" variants={stagger(0.1)}>
-              <motion.nav variants={fadeUp} aria-label="Breadcrumb"
-                className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.1em] text-white/50">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                <Link href="/about" className="underline-offset-4 transition-colors hover:text-white hover:underline">About</Link>
-                <span aria-hidden="true">/</span>
-                <span className="text-white" aria-current="page">Founder</span>
-              </motion.nav>
-              <motion.h1 variants={fadeUp} className="mt-6 text-[clamp(3.25rem,8vw,7rem)] font-black leading-[0.9] tracking-tight">
-                {first}<br /><GradientText>{rest.join(" ")}</GradientText>
-              </motion.h1>
-              <motion.p variants={fadeUp} className="mt-5 text-lg font-semibold text-white/80">{FOUNDER.role}</motion.p>
-              <motion.p variants={fadeUp} className="mt-5 max-w-xl text-lg text-white/55">{FOUNDER.intro}</motion.p>
-              <motion.div variants={fadeUp} className="mt-10 flex flex-wrap items-center gap-3">
-                <Link href="/personal-branding" className={btnBlue}>
-                  Work with Sourabh <Arrow className="transition-transform group-hover:translate-x-0.5" />
-                </Link>
-                <a href="#story" className={btnGhost}>His story <span aria-hidden="true">↓</span></a>
-              </motion.div>
+        {/* ══ HERO — full-bleed photo, motto set into the empty side ═══════ */}
+        <section className="relative flex min-h-[88svh] items-end overflow-hidden bg-[#E9E9E7] pt-28 text-ink lg:items-center">
+          <Image src="/grid-images/our-why-founder.jpg" alt={`${FOUNDER.name}, ${FOUNDER.role}`} fill loading="eager" fetchPriority="high"
+            sizes="100vw" className="object-cover object-[72%_12%]" />
+          {/* Fades the photo out under the copy (bottom on phones, left on desktop). */}
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#E9E9E7] via-[#E9E9E7]/70 to-transparent lg:bg-gradient-to-r lg:from-[#E9E9E7] lg:via-[#E9E9E7]/50 lg:to-transparent" />
+          <motion.div initial="hidden" animate="visible" variants={stagger(0.1)}
+            className="relative mx-auto w-full max-w-7xl px-6 pb-16 lg:px-10 lg:pb-0">
+            <motion.p variants={fadeUp} className="text-sm font-semibold uppercase tracking-[0.14em] text-ink/55">{FOUNDER.name} · {FOUNDER.role}</motion.p>
+            <motion.h1 variants={fadeUp} className="mt-5 max-w-[11ch] text-[clamp(3rem,7.5vw,6.5rem)] font-black leading-[0.92] tracking-tight">
+              teach what you <span className="text-primary">do.</span>
+            </motion.h1>
+            <motion.p variants={fadeUp} className="mt-6 max-w-md text-lg text-ink/70">
+              Not just what you know. That&rsquo;s what people trust.
+            </motion.p>
+            <motion.div variants={fadeUp} className="mt-9 flex flex-wrap items-center gap-3">
+              <Link href="/personal-branding" className={btnBlue}>
+                Work with Sourabh <Arrow className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <a href="#story" className={`${btn} border border-ink/15 text-ink hover:bg-ink/5`}>His story <span aria-hidden="true">↓</span></a>
             </motion.div>
-
-            <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.9, ease: E }}
-              className="relative mx-auto w-full max-w-[460px] pb-8 lg:mr-0">
-              <GradientBorder innerClassName="overflow-hidden bg-ink">
-                <div className="relative aspect-[4/5]">
-                  <Image src="/founder-branding/sourabh-portrait.jpg" alt={`${FOUNDER.name}, ${FOUNDER.role}`} fill loading="eager" fetchPriority="high"
-                    sizes="(max-width:1024px) 90vw, 40vw" className="object-cover object-top" />
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
-                </div>
-              </GradientBorder>
-              <div className="absolute -left-4 bottom-0 rounded-[6px] bg-accent px-5 py-3.5 text-ink shadow-[0_14px_40px_-12px_rgba(198,255,58,0.55)] sm:-left-8">
-                <p className="text-2xl font-black leading-none">2018</p>
-                <p className="mt-1 text-xs font-semibold text-ink/70">Founded Successbrew</p>
-              </div>
-            </motion.div>
-          </div>
+          </motion.div>
         </section>
 
-        {/* ══ CREDIBILITY STRIP ══════════════════════════════════════════ */}
-        <section className="border-y border-white/[0.06] bg-ink">
-          <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
-            {FOUNDER_STATS.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse bg-ink px-6 py-8 lg:px-10">
-                <dt className="mt-1 text-sm text-white/50">{s.label}</dt>
-                <dd className="text-4xl font-black tracking-tight md:text-5xl"><GradientText>{s.value}</GradientText></dd>
-              </div>
-            ))}
-          </dl>
+        {/* ══ SPOKEN AT — the "as featured on" strip ════════════════════════ */}
+        <section className="border-b border-ink/5 bg-[#F4F4F2] py-10 text-ink">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+            <p className="text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/45">Spoken at &amp; worked with</p>
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+              {ECOSYSTEMS.map((e) => (
+                <li key={e} className="text-base font-semibold tracking-tight text-ink/45 transition-colors hover:text-ink md:text-lg">{e}</li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* ══ 01 STORY ═══════════════════════════════════════════════════ */}
@@ -105,58 +100,68 @@ export function FounderProfilePageClient({ siteSettings }: { siteSettings: SiteS
             </Reveal>
             <Reveal delay={0.1} className="relative">
               <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-white/10 sm:aspect-[5/4] lg:aspect-[4/5]">
-                <Image src="/grid-images/our-why-founder.jpg" alt="Sourabh Goyal" fill sizes="(max-width:1024px) 100vw, 40vw"
-                  className="object-cover object-[44%_center]" />
+                <Image src="/founder-branding/sourabh-stool.jpg" alt="Sourabh Goyal" fill sizes="(max-width:1024px) 100vw, 40vw"
+                  className="object-cover object-top" />
               </div>
             </Reveal>
           </div>
         </section>
 
-        {/* ══ 02 WHAT HE DOES ════════════════════════════════════════════ */}
-        <section className="relative overflow-hidden border-t border-white/[0.06] bg-[#0B0B0B] py-24 lg:py-32">
-          <Glow variant="corner" />
-          <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+        {/* ══ FIND SOURABH ON — reach + socials ═══════════════════════════ */}
+        <section className="border-y border-white/[0.06] bg-[#0B0B0B]">
+          <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:px-10">
             <Reveal>
-              <SectionLabel n="02" text="What he works on" tone="dark" />
+              <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] font-black leading-[1.05] tracking-tight">Find Sourabh on</h2>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {SOCIALS.filter((x) => x.href).map((x) => (
+                  <li key={x.label}>
+                    <a href={x.href!} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:border-accent hover:text-white">
+                      {x.label} <Arrow className="h-3.5 w-3.5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 lg:grid-cols-4">
+              {FOUNDER_STATS.map((s) => (
+                <div key={s.label} className="flex flex-col-reverse bg-[#0B0B0B] px-5 py-6">
+                  <dt className="mt-1 text-sm text-white/50">{s.label}</dt>
+                  <dd className="text-3xl font-black tracking-tight md:text-4xl"><GradientText>{s.value}</GradientText></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* ══ 02 WHAT HE'S BUILDING — alternating venture rows ════════════ */}
+        <section className="py-24 lg:py-32">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+            <Reveal>
+              <SectionLabel n="02" text="What he's building" tone="dark" />
               <h2 className="mt-5 max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-black leading-[1.03] tracking-tight">
                 Where content, community and entrepreneurship <GradientText>meet.</GradientText>
               </h2>
             </Reveal>
-            <motion.ul initial="hidden" whileInView="visible" viewport={{ once: false, margin: "-60px" }} variants={stagger(0.08)}
-              className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FOCUS_AREAS.map((f, i) => (
-                <motion.li key={f.title} variants={fadeUp}
-                  className="relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] p-6">
-                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-primary to-accent" />
-                  <span className="inline-grid h-9 w-9 place-items-center rounded-[6px] bg-gradient-to-br from-primary to-[#1F55E8] text-xs font-semibold">0{i + 1}</span>
-                  <h3 className="mt-5 text-lg font-black tracking-tight">{f.title}</h3>
-                  <p className="mt-2 text-[15px] text-white/55">{f.desc}</p>
-                </motion.li>
+            <div className="mt-16 space-y-20 lg:space-y-28">
+              {ECOSYSTEM.map((v, i) => (
+                <div key={v.title} className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
+                  <Reveal className={i % 2 ? "lg:order-2" : ""}>
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10">
+                      <Image src={VENTURE_IMAGES[i % VENTURE_IMAGES.length]} alt={v.title} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
+                    </div>
+                  </Reveal>
+                  <Reveal delay={0.1}>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">0{i + 1}</p>
+                    <h3 className="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-black leading-[1] tracking-tight">{v.title}</h3>
+                    <p className="mt-5 max-w-md text-[17px] text-white/60">{v.desc}</p>
+                    <Link href={v.href} className={`${btnLime} mt-8`}>
+                      {v.cta} <Arrow className="transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </Reveal>
+                </div>
               ))}
-            </motion.ul>
-          </div>
-        </section>
-
-        {/* ══ 03 STAGES ══════════════════════════════════════════════════ */}
-        <section className="border-t border-white/[0.06] py-24 lg:py-32">
-          <div className="mx-auto grid max-w-7xl gap-14 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-20 lg:px-10">
-            <Reveal className="relative">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10">
-                <Image src="/grid-images/TEdx 1.jpeg" alt="On the TEDxCVS stage with the organising team" fill
-                  sizes="(max-width:1024px) 100vw, 40vw" className="object-cover" />
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <SectionLabel n="03" text="Spoken at & worked with" tone="dark" />
-              <h2 className="mt-5 text-balance text-[clamp(2rem,4vw,3.25rem)] font-black leading-[1.05] tracking-tight">
-                On stages and in classrooms across India.
-              </h2>
-              <ul className="mt-8 flex flex-wrap gap-2">
-                {ECOSYSTEMS.map((e) => (
-                  <li key={e} className="rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 text-sm text-white/80">{e}</li>
-                ))}
-              </ul>
-            </Reveal>
+            </div>
           </div>
         </section>
 
@@ -178,7 +183,7 @@ export function FounderProfilePageClient({ siteSettings }: { siteSettings: SiteS
         <section className="border-t border-white/[0.06] py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
             <Reveal>
-              <SectionLabel n="04" text="Moments" tone="dark" />
+              <SectionLabel n="03" text="Moments" tone="dark" />
               <h2 className="mt-5 text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-black leading-[1.03] tracking-tight">
                 In the room with founders.
               </h2>
@@ -200,7 +205,7 @@ export function FounderProfilePageClient({ siteSettings }: { siteSettings: SiteS
           <Glow variant="corner" />
           <div className="relative mx-auto max-w-3xl px-6 lg:px-10">
             <Reveal>
-              <SectionLabel n="05" text="A personal note" tone="dark" />
+              <SectionLabel n="04" text="A personal note" tone="dark" />
               <h2 className="mt-5 text-[clamp(2rem,4vw,3rem)] font-black tracking-tight">A letter from Sourabh</h2>
             </Reveal>
             <Reveal delay={0.1} className="mt-10">
