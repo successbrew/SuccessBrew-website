@@ -41,7 +41,7 @@ export function FounderProfilePageClient({ siteSettings }: { siteSettings: SiteS
 
   return (
     <MotionConfig reducedMotion={MOTION_CONFIG_REDUCED}>
-      <NavBar variant="dark" activePage="About" ctaText="Work with Sourabh" ctaHref="/personal-branding" />
+      <NavBar activePage="About" ctaText="Work with Sourabh" ctaHref="/personal-branding" />
       <main className="overflow-x-hidden bg-ink font-sans text-white">
 
         {/* ══ HERO — full-bleed photo, motto set into the empty side ═══════ */}

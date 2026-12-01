@@ -311,10 +311,11 @@ export default function NavBar({
           {/* Pills + mega panel share one hover/focus zone. */}
           <div ref={zoneRef} className="contents"
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) close(); }}>
-            {/* Desktop nav — from lg it sits between the logo and CTA; on xl it's pinned
-                to the true centre. Hover only reacts to a real mouse: touch fires fake
-                hover events right before its click. */}
-            <nav aria-label="Main" className="hidden items-center gap-1.5 lg:flex xl:absolute xl:left-1/2 xl:gap-2 xl:-translate-x-1/2"
+            {/* Desktop nav — centred in the space between the logo and the right-hand
+                group, so a long CTA label pushes it over instead of overlapping it.
+                Hover only reacts to a real mouse: touch fires fake hover events right
+                before its click. */}
+            <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center justify-center gap-1 px-3 lg:flex xl:gap-2"
               onPointerLeave={(e) => { if (e.pointerType === "mouse") handleLeave(); }}>
               {NAV.map((entry) => {
                 const hasMenu = !!entry.groups?.length;
@@ -343,7 +344,7 @@ export default function NavBar({
                           requestAnimationFrame(() => requestAnimationFrame(() => zoneRef.current?.querySelector<HTMLElement>("[data-mega] a")?.focus()));
                         }
                       }}
-                      className={`relative inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003CD1]/50
+                      className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-sm font-semibold xl:px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003CD1]/50
                         ${navPillBorder} ${activePage === entry.label ? activeColor : navTextColor}`}
                     >
                       {(activePage === entry.label || open === entry.label) && (
